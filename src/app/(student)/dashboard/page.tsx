@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getMyCourses, getStudent } from "@/lib/student";
+import { NotificationPanel } from "@/components/notification-panel";
 import { ProgressBar } from "@/components/ui/progress-bar";
 
 export default async function DashboardPage() {
@@ -16,6 +17,8 @@ export default async function DashboardPage() {
           {lessonsDone === 1 ? "" : "s"} completed
         </p>
       </div>
+
+      <NotificationPanel userId={user.id} />
 
       <section aria-labelledby="my-courses">
         <h2 id="my-courses" className="mb-3 text-lg font-semibold">My courses</h2>

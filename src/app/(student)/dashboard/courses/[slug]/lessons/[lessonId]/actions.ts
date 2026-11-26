@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
+import { issueCertificateIfEligible } from "@/lib/certificates";
 import { requireRole } from "@/lib/guards";
 
 export async function setLessonComplete(lessonId: string, complete: boolean): Promise<void> {
@@ -24,5 +25,6 @@ export async function setLessonComplete(lessonId: string, complete: boolean): Pr
     update: { completedAt },
     create: { studentId: user.id, lessonId, completedAt },
   });
+  if (complete) await issueCertificateIfEligible(user.id, lesson.module.courseId);
   revalidatePath("/dashboard", "layout");
 }

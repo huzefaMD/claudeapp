@@ -364,13 +364,15 @@ model Notification {
 }
 
 model Certificate {
-  id        String   @id @default(cuid())
-  code      String   @unique
-  studentId String
-  student   User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  courseId  String
-  course    Course   @relation(fields: [courseId], references: [id])
-  issuedAt  DateTime @default(now())
+  id         String    @id @default(cuid())
+  code       String    @unique
+  studentId  String
+  student    User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  courseId   String
+  course     Course    @relation(fields: [courseId], references: [id])
+  issuedAt   DateTime  @default(now())
+  revokedAt  DateTime?
+  revokeNote String?
 
   @@unique([studentId, courseId])
 }

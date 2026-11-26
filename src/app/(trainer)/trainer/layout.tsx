@@ -7,6 +7,7 @@ const NAV = [
   { href: "/trainer/batches", label: "Batches" },
   { href: "/trainer/reviews", label: "Project reviews" },
   { href: "/trainer/assignments", label: "Assignments" },
+  { href: "/trainer/announcements", label: "Announcements" },
 ];
 
 async function Shell({ children }: { children: React.ReactNode }) {

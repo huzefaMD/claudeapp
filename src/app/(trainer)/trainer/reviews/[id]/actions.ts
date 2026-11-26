@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { issueCertificateIfEligible } from "@/lib/certificates";
 import { requireRole } from "@/lib/guards";
 import { trainerCanReview } from "@/lib/trainer";
 import { allowedFrom, targetOf } from "@/lib/workflow";
@@ -87,6 +88,7 @@ export async function submitReview(_prev: ReviewState, formData: FormData): Prom
     if (e instanceof Error && e.message === "STATE") return fail("This submission was already reviewed or isn't awaiting review.");
     throw e;
   }
+  if (decision === "APPROVED") await issueCertificateIfEligible(sp.studentId, sp.project.courseId);
   revalidatePath("/trainer", "layout");
   redirect("/trainer");
 }
