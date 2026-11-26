@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { Prisma, Role } from "@prisma/client";
 import { db } from "@/lib/db";
 import { getAdmin } from "@/lib/admin";
-import { ActionForm, dangerBtn, fieldClass, ghostBtn } from "@/components/ui/action-form";
+import { ActionForm } from "@/components/ui/action-form";
+import { dangerBtn, fieldClass, ghostBtn } from "@/components/ui/styles";
 import { changeRole, createUser, resetPassword, setUserStatus } from "./actions";
 
 const ROLES: Role[] = ["ADMIN", "TRAINER", "STUDENT"];
@@ -35,11 +36,11 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
       <section className="space-y-3" aria-label="User list">
         <form className="flex flex-wrap gap-2 text-sm" action="/admin/users">
           <input name="q" defaultValue={q} placeholder="Search name or email" className={`${fieldClass} max-w-xs`} />
-          <select name="role" defaultValue={role ?? ""} className={`${fieldClass} max-w-40`}>
+          <select name="role" defaultValue={role ?? ""} aria-label="Filter by role" className={`${fieldClass} max-w-40`}>
             <option value="">All roles</option>{ROLES.map((r) => <option key={r}>{r}</option>)}
           </select>
           <button className={ghostBtn}>Filter</button>
-          {(role || q) && <Link href="/admin/users" className="self-center text-brand hover:underline">Clear</Link>}
+          {(role || q) && <Link href="/admin/users" className="self-center text-brand-600 hover:underline">Clear</Link>}
         </form>
 
         <ul className="space-y-3">
@@ -47,8 +48,8 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
             <li key={u.id} className="space-y-3 rounded-xl border border-black/10 bg-surface p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="font-semibold">{u.name} {u.id === me.id && <span className="text-xs text-foreground/50">(you)</span>}</p>
-                  <p className="text-sm text-foreground/60">{u.email}</p>
+                  <p className="font-semibold">{u.name} {u.id === me.id && <span className="text-xs text-foreground/70">(you)</span>}</p>
+                  <p className="text-sm text-foreground/70">{u.email}</p>
                 </div>
                 <div className="flex items-center gap-2 text-xs">
                   <span className="rounded-full bg-muted px-2.5 py-1">{u.role.toLowerCase()}</span>

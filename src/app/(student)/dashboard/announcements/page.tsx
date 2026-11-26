@@ -27,7 +27,7 @@ export default async function StudentAnnouncements() {
             <li key={a.id} className="space-y-2 rounded-xl border border-black/10 bg-surface p-5">
               <h2 className="font-semibold">{a.title}</h2>
               <p className="whitespace-pre-wrap text-sm">{a.body}</p>
-              <p className="text-xs text-foreground/50">{a.author.name} · {a.batch ? a.batch.name : "Everyone"} · {fmtDateTime(a.createdAt)}</p>
+              <p className="text-xs text-foreground/70">{a.author.name} · {a.batch ? a.batch.name : "Everyone"} · {fmtDateTime(a.createdAt)}</p>
             </li>
           ))}
         </ul>

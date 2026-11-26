@@ -17,10 +17,10 @@ export default async function GradePage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="space-y-6">
-      <Link href="/trainer/assignments" className="text-sm text-brand hover:underline">← Assignments</Link>
+      <Link href="/trainer/assignments" className="text-sm text-brand-600 hover:underline">← Assignments</Link>
       <header>
         <h1 className="text-2xl font-bold">{sub.assignment.title}</h1>
-        <p className="text-sm text-foreground/60">
+        <p className="text-sm text-foreground/70">
           {sub.student.name} · submitted {fmtDateTime(sub.submittedAt)}
           {late && <span className="ml-2 rounded bg-red-100 px-1.5 py-0.5 text-xs text-red-800">Late</span>}
         </p>
@@ -28,8 +28,8 @@ export default async function GradePage({ params }: { params: Promise<{ id: stri
       <section className="whitespace-pre-wrap rounded-xl border border-black/10 bg-surface p-5 text-sm">{sub.assignment.instructions}</section>
       <section className="space-y-2 rounded-xl border border-black/10 bg-surface p-5" aria-label="Student answer">
         <h2 className="font-semibold">Student&apos;s answer</h2>
-        {sub.answer ? <p className="whitespace-pre-wrap rounded-lg bg-muted p-3 text-sm">{sub.answer}</p> : <p className="text-sm text-foreground/60">No written answer.</p>}
-        {sub.fileKey && <p className="text-sm">File: <a className="text-brand underline" href={`/api/assignment-files/${sub.id}`}>{sub.fileName}</a></p>}
+        {sub.answer ? <p className="whitespace-pre-wrap rounded-lg bg-muted p-3 text-sm">{sub.answer}</p> : <p className="text-sm text-foreground/70">No written answer.</p>}
+        {sub.fileKey && <p className="text-sm">File: <a className="text-brand-600 underline" href={`/api/assignment-files/${sub.id}`}>{sub.fileName}</a></p>}
       </section>
       {sub.gradedAt ? (
         <p className="rounded-xl bg-surface p-4 text-sm">Already graded: {sub.score}/{sub.assignment.maxScore}.</p>

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { fmtDateTime } from "@/lib/format";
-import { ActionForm, dangerBtn, fieldClass, ghostBtn } from "@/components/ui/action-form";
+import { ActionForm } from "@/components/ui/action-form";
+import { dangerBtn, fieldClass, ghostBtn } from "@/components/ui/styles";
 import { reinstateCertificate, revokeCertificate } from "./actions";
 
 export default async function AdminCertificates() {
@@ -22,17 +23,17 @@ export default async function AdminCertificates() {
             <li key={c.id} className="space-y-3 rounded-xl border border-black/10 bg-surface p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="font-semibold">{c.student.name} <span className="font-normal text-foreground/50">· {c.course.title}</span></p>
-                  <p className="text-sm text-foreground/60"><span className="font-mono">{c.code}</span> · {fmtDateTime(c.issuedAt)}</p>
+                  <p className="font-semibold">{c.student.name} <span className="font-normal text-foreground/70">· {c.course.title}</span></p>
+                  <p className="text-sm text-foreground/70"><span className="font-mono">{c.code}</span> · {fmtDateTime(c.issuedAt)}</p>
                 </div>
                 <div className="flex items-center gap-3">
                   <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${c.revokedAt ? "bg-red-100 text-red-800" : "bg-green-100 text-green-800"}`}>{c.revokedAt ? "revoked" : "valid"}</span>
-                  <Link href={`/verify/${c.code}`} className="text-sm text-brand hover:underline">Public page</Link>
+                  <Link href={`/verify/${c.code}`} className="text-sm text-brand-600 hover:underline">Public page</Link>
                 </div>
               </div>
               {c.revokedAt ? (
                 <div className="flex flex-wrap items-center gap-3 text-sm">
-                  {c.revokeNote && <span className="text-foreground/60">Reason: {c.revokeNote}</span>}
+                  {c.revokeNote && <span className="text-foreground/70">Reason: {c.revokeNote}</span>}
                   <ActionForm action={reinstateCertificate.bind(null, c.id)} submitLabel="Reinstate" buttonClassName={ghostBtn} />
                 </div>
               ) : (

@@ -11,7 +11,7 @@ export function ReviewQueueList({ queue }: { queue: Awaited<ReturnType<typeof ge
           <Link href={`/trainer/reviews/${q.id}`} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/10 bg-surface p-4 hover:border-brand">
             <div>
               <p className="font-semibold">{q.project.title}</p>
-              <p className="text-sm text-foreground/60">
+              <p className="text-sm text-foreground/70">
                 {q.student.name} · {q.enrollment?.batch?.name} · v{q.submissions[0]?.version}
                 {q.submissions[0] && ` · ${fmtDateTime(q.submissions[0].submittedAt)}`}
               </p>

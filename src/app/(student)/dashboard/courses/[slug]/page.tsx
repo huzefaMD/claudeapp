@@ -11,11 +11,11 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
 
   return (
     <div className="space-y-8">
-      <Link href="/dashboard" className="text-sm text-brand hover:underline">← Dashboard</Link>
+      <Link href="/dashboard" className="text-sm text-brand-600 hover:underline">← Dashboard</Link>
       <div className="space-y-3">
         <h1 className="text-2xl font-bold">{c.course.title}</h1>
         <p className="text-foreground/70">{c.course.summary}</p>
-        <ProgressBar value={c.percent} />
+        <ProgressBar value={c.percent} label={`${c.course.title} progress`} />
         <p className="text-sm text-foreground/70">{c.completed}/{c.total} lessons · {c.percent}%</p>
       </div>
 
@@ -35,9 +35,9 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
                         {c.done.has(l.id) ? "●" : "○"}
                       </span>
                       <span>{l.title}</span>
-                      <span className="rounded bg-muted px-1.5 py-0.5 text-xs uppercase text-foreground/60">{l.type}</span>
+                      <span className="rounded bg-muted px-1.5 py-0.5 text-xs uppercase text-foreground/70">{l.type}</span>
                     </span>
-                    <span className="text-sm text-foreground/60">{l.durationMin} min</span>
+                    <span className="text-sm text-foreground/70">{l.durationMin} min</span>
                   </Link>
                 </li>
               ))}
@@ -56,8 +56,8 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
               return (
                 <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/10 bg-surface p-5">
                   <div>
-                    <Link href={`/dashboard/courses/${slug}/assignments/${a.id}`} className="font-semibold text-brand hover:underline">{a.title}</Link>
-                    {a.dueAt && <p className="text-sm text-foreground/60">Due {fmtDateTime(a.dueAt)}</p>}
+                    <Link href={`/dashboard/courses/${slug}/assignments/${a.id}`} className="font-semibold text-brand-600 hover:underline">{a.title}</Link>
+                    {a.dueAt && <p className="text-sm text-foreground/70">Due {fmtDateTime(a.dueAt)}</p>}
                   </div>
                   <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${sub?.gradedAt ? "bg-green-100 text-green-800" : sub ? "bg-amber-100 text-amber-800" : overdue ? "bg-red-100 text-red-800" : "bg-muted text-foreground/70"}`}>
                     {sub?.gradedAt ? `Graded ${sub.score}/${a.maxScore}` : sub ? "Submitted" : overdue ? "Overdue" : "Not submitted"}
@@ -76,7 +76,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
             {c.course.projects.map((p) => (
               <li key={p.id} className="rounded-xl border border-black/10 bg-surface p-5">
                 <div className="flex items-center justify-between gap-3">
-                  <Link href={`/dashboard/courses/${slug}/projects/${p.id}`} className="font-semibold text-brand hover:underline">{p.title}</Link>
+                  <Link href={`/dashboard/courses/${slug}/projects/${p.id}`} className="font-semibold text-brand-600 hover:underline">{p.title}</Link>
                   <StatusBadge status={c.projectStatus.get(p.id) ?? "NOT_STARTED"} />
                 </div>
                 <p className="mt-1 text-sm text-foreground/70">{p.brief}</p>

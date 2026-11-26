@@ -7,7 +7,7 @@ function Stat({ label, value, href }: { label: string; value: number; href?: str
   const body = (
     <div className="rounded-xl border border-black/10 bg-surface p-4">
       <p className="text-3xl font-bold">{value}</p>
-      <p className="text-sm text-foreground/60">{label}</p>
+      <p className="text-sm text-foreground/70">{label}</p>
     </div>
   );
   return href ? <Link href={href} className="block hover:[&>div]:border-brand">{body}</Link> : body;
@@ -38,7 +38,7 @@ export default async function TrainerOverview() {
           <section aria-labelledby="queue-h" className="space-y-3">
             <div className="flex items-center justify-between">
               <h2 id="queue-h" className="text-lg font-semibold">Next to review</h2>
-              {queue.length > 5 && <Link href="/trainer/reviews" className="text-sm text-brand hover:underline">View all {queue.length}</Link>}
+              {queue.length > 5 && <Link href="/trainer/reviews" className="text-sm text-brand-600 hover:underline">View all {queue.length}</Link>}
             </div>
             {queue.length === 0 ? (
               <p className="rounded-xl bg-surface p-5 text-sm text-foreground/70">Nothing to review right now.</p>
@@ -57,8 +57,8 @@ export default async function TrainerOverview() {
                   <li key={b.id}>
                     <Link href={`/trainer/batches/${b.id}`} className="block rounded-xl border border-black/10 bg-surface p-4 hover:border-brand">
                       <p className="font-semibold">{b.name}</p>
-                      <p className="text-sm text-foreground/60">{b.course.title}</p>
-                      <p className="mt-1 text-sm text-foreground/60">{b._count.enrollments} students · {b.status.toLowerCase()}</p>
+                      <p className="text-sm text-foreground/70">{b.course.title}</p>
+                      <p className="mt-1 text-sm text-foreground/70">{b._count.enrollments} students · {b.status.toLowerCase()}</p>
                     </Link>
                   </li>
                 ))}

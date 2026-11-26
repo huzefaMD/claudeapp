@@ -32,12 +32,12 @@ export default async function DashboardPage() {
               <li key={c.course.id} className="space-y-3 rounded-xl border border-black/10 bg-surface p-5">
                 <div>
                   <h3 className="font-semibold">{c.course.title}</h3>
-                  <p className="text-sm text-foreground/60">
+                  <p className="text-sm text-foreground/70">
                     {c.course.level.toLowerCase()}
                     {c.enrollment.batch ? ` · ${c.enrollment.batch.name}` : ""}
                   </p>
                 </div>
-                <ProgressBar value={c.percent} />
+                <ProgressBar value={c.percent} label={`${c.course.title} progress`} />
                 <p className="text-sm text-foreground/70">
                   {c.completed}/{c.total} lessons · {c.percent}%
                 </p>

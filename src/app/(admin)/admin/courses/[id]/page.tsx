@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
-import { ActionForm, dangerBtn, fieldClass, ghostBtn } from "@/components/ui/action-form";
+import { ActionForm } from "@/components/ui/action-form";
+import { dangerBtn, fieldClass, ghostBtn } from "@/components/ui/styles";
 import { deleteCourse } from "../actions";
 import {
   addAssignment, addLesson, addModule, addProject, deleteAssignment, deleteLesson, deleteModule, deleteProject,
@@ -39,7 +40,7 @@ export default async function CourseEditor({ params }: { params: Promise<{ id: s
 
   return (
     <div className="space-y-8">
-      <Link href="/admin/courses" className="text-sm text-brand hover:underline">← Courses</Link>
+      <Link href="/admin/courses" className="text-sm text-brand-600 hover:underline">← Courses</Link>
       <h1 className="text-2xl font-bold">{course.title}</h1>
 
       <section className={card} aria-label="Course details">
@@ -70,7 +71,7 @@ export default async function CourseEditor({ params }: { params: Promise<{ id: s
               <ActionForm action={moveModule.bind(null, m.id, "down")} submitLabel="↓" buttonClassName={`${ghostBtn} ${small}`} />
               <ActionForm action={deleteModule.bind(null, m.id)} submitLabel="Delete module" buttonClassName={`${dangerBtn} ${small}`}
                 confirmMessage={`Delete "${m.title}" and its ${m.lessons.length} lesson(s)? Student progress on them is lost.`} />
-              <span className="text-xs text-foreground/50">Module {mi + 1}</span>
+              <span className="text-xs text-foreground/70">Module {mi + 1}</span>
             </div>
 
             <ul className="space-y-2">
@@ -78,8 +79,8 @@ export default async function CourseEditor({ params }: { params: Promise<{ id: s
                 <li key={l.id} className="rounded-lg border border-black/10">
                   <details>
                     <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
-                      <span>{l.title} <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-xs uppercase text-foreground/60">{l.type}</span></span>
-                      <span className="text-foreground/50">{l.durationMin} min</span>
+                      <span>{l.title} <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-xs uppercase text-foreground/70">{l.type}</span></span>
+                      <span className="text-foreground/70">{l.durationMin} min</span>
                     </summary>
                     <div className="space-y-3 border-t border-black/10 p-3">
                       <ActionForm action={updateLesson.bind(null, l.id)} submitLabel="Save lesson" resetOnSuccess={false}><LessonFields l={l} /></ActionForm>
@@ -95,7 +96,7 @@ export default async function CourseEditor({ params }: { params: Promise<{ id: s
             </ul>
 
             <details className="rounded-lg bg-muted/60">
-              <summary className="cursor-pointer px-3 py-2 text-sm font-medium text-brand">+ Add lesson</summary>
+              <summary className="cursor-pointer px-3 py-2 text-sm font-medium text-brand-600">+ Add lesson</summary>
               <div className="p-3"><ActionForm action={addLesson.bind(null, m.id)} submitLabel="Add lesson"><LessonFields /></ActionForm></div>
             </details>
           </div>
@@ -124,7 +125,7 @@ export default async function CourseEditor({ params }: { params: Promise<{ id: s
           </details>
         ))}
         <details className={card}>
-          <summary className="cursor-pointer text-sm font-medium text-brand">+ Add project</summary>
+          <summary className="cursor-pointer text-sm font-medium text-brand-600">+ Add project</summary>
           <ActionForm action={addProject.bind(null, course.id)} submitLabel="Add project" className="mt-3 grid gap-3">
             <label className="text-sm">Title<input name="title" required className={fieldClass} /></label>
             <label className="text-sm">Brief<textarea name="brief" required rows={3} className={fieldClass} /></label>
@@ -138,7 +139,7 @@ export default async function CourseEditor({ params }: { params: Promise<{ id: s
         <h2 className="text-lg font-semibold">Assignments</h2>
         {course.assignments.map((a) => (
           <details key={a.id} className={card}>
-            <summary className="cursor-pointer font-medium">{a.title} <span className="text-sm font-normal text-foreground/50">· max {a.maxScore}</span></summary>
+            <summary className="cursor-pointer font-medium">{a.title} <span className="text-sm font-normal text-foreground/70">· max {a.maxScore}</span></summary>
             <div className="mt-3 space-y-3">
               <ActionForm action={updateAssignment.bind(null, a.id)} submitLabel="Save assignment" resetOnSuccess={false} className="grid gap-3">
                 <label className="text-sm">Title<input name="title" required defaultValue={a.title} className={fieldClass} /></label>
@@ -153,7 +154,7 @@ export default async function CourseEditor({ params }: { params: Promise<{ id: s
           </details>
         ))}
         <details className={card}>
-          <summary className="cursor-pointer text-sm font-medium text-brand">+ Add assignment</summary>
+          <summary className="cursor-pointer text-sm font-medium text-brand-600">+ Add assignment</summary>
           <ActionForm action={addAssignment.bind(null, course.id)} submitLabel="Add assignment" className="mt-3 grid gap-3">
             <label className="text-sm">Title<input name="title" required className={fieldClass} /></label>
             <label className="text-sm">Instructions<textarea name="instructions" required rows={4} className={fieldClass} /></label>

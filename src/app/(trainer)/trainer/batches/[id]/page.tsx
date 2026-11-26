@@ -17,10 +17,10 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="space-y-6">
-      <Link href="/trainer/batches" className="text-sm text-brand hover:underline">← Batches</Link>
+      <Link href="/trainer/batches" className="text-sm text-brand-600 hover:underline">← Batches</Link>
       <header>
         <h1 className="text-2xl font-bold">{batch.name}</h1>
-        <p className="text-sm text-foreground/60">
+        <p className="text-sm text-foreground/70">
           {batch.course.title} · {batch.status.toLowerCase()} · Trainers: {batch.trainers.map((t) => t.trainer.name).join(", ")}
         </p>
       </header>
@@ -31,7 +31,7 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
         <div className="overflow-x-auto rounded-xl border border-black/10 bg-surface">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Student progress for {batch.name}</caption>
-            <thead className="border-b border-black/10 text-foreground/60">
+            <thead className="border-b border-black/10 text-foreground/70">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">Student</th>
                 <th scope="col" className="px-4 py-3 font-medium">Lessons ({totalLessons})</th>
@@ -47,11 +47,11 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
                   <tr key={r.student.id}>
                     <td className="px-4 py-3">
                       <p className="font-medium">{r.student.name}</p>
-                      <p className="text-xs text-foreground/60">{r.student.email}</p>
+                      <p className="text-xs text-foreground/70">{r.student.email}</p>
                     </td>
                     <td className="min-w-40 px-4 py-3">
-                      <ProgressBar value={r.percent} />
-                      <p className="mt-1 text-xs text-foreground/60">{r.done}/{totalLessons} · {r.percent}%</p>
+                      <ProgressBar value={r.percent} label={`${r.student.name} lesson progress`} />
+                      <p className="mt-1 text-xs text-foreground/70">{r.done}/{totalLessons} · {r.percent}%</p>
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex flex-col items-start gap-1">
@@ -60,7 +60,7 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
                           return (
                             <span key={p.id} className="flex items-center gap-2">
                               <StatusBadge status={p.status} />
-                              {reviewable && <Link href={`/trainer/reviews/${p.studentProjectId}`} className="text-xs text-brand hover:underline">Review</Link>}
+                              {reviewable && <Link href={`/trainer/reviews/${p.studentProjectId}`} className="text-xs text-brand-600 hover:underline">Review</Link>}
                             </span>
                           );
                         })}
@@ -68,7 +68,7 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
                     </td>
                     <td className="px-4 py-3">
                       {r.ungradedAssignments > 0 ? (
-                        <Link href="/trainer/assignments" className="text-brand hover:underline">{r.ungradedAssignments} to grade</Link>
+                        <Link href="/trainer/assignments" className="text-brand-600 hover:underline">{r.ungradedAssignments} to grade</Link>
                       ) : "—"}
                     </td>
                     <td className="px-4 py-3">

@@ -22,7 +22,7 @@ export default async function AssignmentQueuePage() {
                 <Link href={`/trainer/assignments/${q.id}`} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/10 bg-surface p-4 hover:border-brand">
                   <div>
                     <p className="font-semibold">{q.assignment.title}</p>
-                    <p className="text-sm text-foreground/60">{q.student.name} · {q.enrollment?.batch?.name} · {fmtDateTime(q.submittedAt)}</p>
+                    <p className="text-sm text-foreground/70">{q.student.name} · {q.enrollment?.batch?.name} · {fmtDateTime(q.submittedAt)}</p>
                   </div>
                   {late && <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-medium text-red-800">Late</span>}
                 </Link>

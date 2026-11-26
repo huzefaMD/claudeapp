@@ -27,13 +27,13 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
 
   return (
     <div className="space-y-6">
-      <Link href="/trainer" className="text-sm text-brand hover:underline">← Review queue</Link>
+      <Link href="/trainer" className="text-sm text-brand-600 hover:underline">← Review queue</Link>
       <header className="space-y-1">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-bold">{sp.project.title}</h1>
           <StatusBadge status={sp.status} />
         </div>
-        <p className="text-sm text-foreground/60">{sp.student.name} · {sp.project.course.title}</p>
+        <p className="text-sm text-foreground/70">{sp.student.name} · {sp.project.course.title}</p>
       </header>
       <section className="rounded-xl border border-black/10 bg-surface p-5 text-sm">
         <p>{sp.project.brief}</p>

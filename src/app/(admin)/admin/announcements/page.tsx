@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { fmtDateTime } from "@/lib/format";
-import { ActionForm, dangerBtn, fieldClass } from "@/components/ui/action-form";
+import { ActionForm } from "@/components/ui/action-form";
+import { dangerBtn, fieldClass } from "@/components/ui/styles";
 import { deleteAnnouncement, postAnnouncement } from "./actions";
 
 export default async function AdminAnnouncements() {
@@ -32,7 +33,7 @@ export default async function AdminAnnouncements() {
               <ActionForm action={deleteAnnouncement.bind(null, a.id)} submitLabel="Delete" buttonClassName={`${dangerBtn} px-2 py-1 text-xs`} confirmMessage={`Delete "${a.title}"?`} />
             </div>
             <p className="whitespace-pre-wrap text-sm">{a.body}</p>
-            <p className="text-xs text-foreground/50">{a.author.name} · {a.batch?.name ?? "Everyone"} · {fmtDateTime(a.createdAt)}</p>
+            <p className="text-xs text-foreground/70">{a.author.name} · {a.batch?.name ?? "Everyone"} · {fmtDateTime(a.createdAt)}</p>
           </li>
         ))}
       </ul>

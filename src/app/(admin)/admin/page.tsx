@@ -6,7 +6,7 @@ function Stat({ label, value, href }: { label: string; value: number; href?: str
   const body = (
     <div className="rounded-xl border border-black/10 bg-surface p-4">
       <p className="text-3xl font-bold">{value}</p>
-      <p className="text-sm text-foreground/60">{label}</p>
+      <p className="text-sm text-foreground/70">{label}</p>
     </div>
   );
   return href ? <Link href={href} className="block hover:[&>div]:border-brand">{body}</Link> : body;
@@ -49,7 +49,7 @@ export default async function AdminOverview() {
             {logs.map((l) => (
               <li key={l.id} className="flex flex-wrap justify-between gap-2 px-4 py-2">
                 <span><span className="font-medium">{l.actor?.name ?? "System"}</span> · {l.action} · {l.entity}</span>
-                <span className="text-foreground/50">{fmtDateTime(l.createdAt)}</span>
+                <span className="text-foreground/70">{fmtDateTime(l.createdAt)}</span>
               </li>
             ))}
           </ul>

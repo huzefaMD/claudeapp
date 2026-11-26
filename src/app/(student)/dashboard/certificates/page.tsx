@@ -29,11 +29,11 @@ export default async function StudentCertificates() {
               <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/10 bg-surface p-4">
                 <div>
                   <p className="font-semibold">{c.course.title}</p>
-                  <p className="text-sm text-foreground/60">Issued {fmtDateTime(c.issuedAt)} · <span className="font-mono">{c.code}</span></p>
+                  <p className="text-sm text-foreground/70">Issued {fmtDateTime(c.issuedAt)} · <span className="font-mono">{c.code}</span></p>
                 </div>
                 <div className="flex items-center gap-3">
                   {c.revokedAt && <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-medium text-red-800">Revoked</span>}
-                  <Link href={`/verify/${c.code}`} className="text-sm text-brand hover:underline">View / share</Link>
+                  <Link href={`/verify/${c.code}`} className="text-sm text-brand-600 hover:underline">View / share</Link>
                 </div>
               </li>
             ))}
@@ -48,7 +48,7 @@ export default async function StudentCertificates() {
             {inProgress.map(({ course, el }) => (
               <li key={course.id} className="rounded-xl border border-black/10 bg-surface p-4">
                 <p className="font-semibold">{course.title}</p>
-                <p className="text-sm text-foreground/60">
+                <p className="text-sm text-foreground/70">
                   Lessons {el.lessonsDone}/{el.lessonsTotal} · Projects approved {el.projectsApproved}/{el.projectsTotal}
                 </p>
               </li>

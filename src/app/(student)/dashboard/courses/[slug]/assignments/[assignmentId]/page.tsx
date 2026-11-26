@@ -20,10 +20,10 @@ export default async function AssignmentPage({
 
   return (
     <div className="space-y-6">
-      <Link href={`/dashboard/courses/${slug}`} className="text-sm text-brand hover:underline">← {c.course.title}</Link>
+      <Link href={`/dashboard/courses/${slug}`} className="text-sm text-brand-600 hover:underline">← {c.course.title}</Link>
       <header>
         <h1 className="text-2xl font-bold">{a.title}</h1>
-        <p className="text-sm text-foreground/60">
+        <p className="text-sm text-foreground/70">
           Max score {a.maxScore}{a.dueAt && ` · Due ${fmtDateTime(a.dueAt)}`}
         </p>
       </header>
@@ -42,7 +42,7 @@ export default async function AssignmentPage({
             Submitted {fmtDateTime(sub.submittedAt)}{late && <span className="ml-2 rounded bg-red-100 px-1.5 py-0.5 text-xs text-red-800">Late</span>}
           </p>
           {sub.answer && <p className="whitespace-pre-wrap rounded-lg bg-muted p-3 text-sm">{sub.answer}</p>}
-          {sub.fileKey && <p className="text-sm">File: <a className="text-brand underline" href={`/api/assignment-files/${sub.id}`}>{sub.fileName}</a></p>}
+          {sub.fileKey && <p className="text-sm">File: <a className="text-brand-600 underline" href={`/api/assignment-files/${sub.id}`}>{sub.fileName}</a></p>}
         </section>
       )}
 

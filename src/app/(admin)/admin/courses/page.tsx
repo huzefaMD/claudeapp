@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { ActionForm, fieldClass } from "@/components/ui/action-form";
+import { ActionForm } from "@/components/ui/action-form";
+import { fieldClass } from "@/components/ui/styles";
 import { createCourse } from "./actions";
 
 const STATUS_STYLE = { DRAFT: "bg-muted", PUBLISHED: "bg-green-100 text-green-800", ARCHIVED: "bg-amber-100 text-amber-800" } as const;
@@ -31,7 +32,7 @@ export default async function CoursesPage() {
             <Link href={`/admin/courses/${c.id}`} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/10 bg-surface p-4 hover:border-brand">
               <div>
                 <p className="font-semibold">{c.title}</p>
-                <p className="text-sm text-foreground/60">{c.level.toLowerCase()} · {c._count.modules} modules · {c._count.batches} batches · {c._count.enrollments} enrolled</p>
+                <p className="text-sm text-foreground/70">{c.level.toLowerCase()} · {c._count.modules} modules · {c._count.batches} batches · {c._count.enrollments} enrolled</p>
               </div>
               <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${STATUS_STYLE[c.status]}`}>{c.status.toLowerCase()}</span>
             </Link>

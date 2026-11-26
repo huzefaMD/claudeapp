@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
-import { ActionForm, dangerBtn, fieldClass, ghostBtn } from "@/components/ui/action-form";
+import { ActionForm } from "@/components/ui/action-form";
+import { dangerBtn, fieldClass, ghostBtn } from "@/components/ui/styles";
 import { addTrainer, deleteBatch, enrollStudent, removeEnrollment, removeTrainer, updateBatch } from "../actions";
 
 const card = "rounded-xl border border-black/10 bg-surface p-5";
@@ -32,10 +33,10 @@ export default async function BatchAdminPage({ params }: { params: Promise<{ id:
 
   return (
     <div className="space-y-8">
-      <Link href="/admin/batches" className="text-sm text-brand hover:underline">← Batches</Link>
+      <Link href="/admin/batches" className="text-sm text-brand-600 hover:underline">← Batches</Link>
       <header>
         <h1 className="text-2xl font-bold">{batch.name}</h1>
-        <p className="text-sm text-foreground/60">{batch.course.title}</p>
+        <p className="text-sm text-foreground/70">{batch.course.title}</p>
       </header>
 
       <section className={card} aria-label="Batch details">
@@ -52,11 +53,11 @@ export default async function BatchAdminPage({ params }: { params: Promise<{ id:
 
       <section className={`${card} space-y-4`} aria-label="Trainers">
         <h2 className="font-semibold">Trainers</h2>
-        {batch.trainers.length === 0 ? <p className="text-sm text-foreground/60">No trainer assigned.</p> : (
+        {batch.trainers.length === 0 ? <p className="text-sm text-foreground/70">No trainer assigned.</p> : (
           <ul className="space-y-2">
             {batch.trainers.map((t) => (
               <li key={t.trainerId} className="flex items-center justify-between gap-3 text-sm">
-                <span>{t.trainer.name} <span className="text-foreground/50">{t.trainer.email}</span></span>
+                <span>{t.trainer.name} <span className="text-foreground/70">{t.trainer.email}</span></span>
                 <ActionForm action={removeTrainer.bind(null, batch.id, t.trainerId)} submitLabel="Remove" buttonClassName={`${dangerBtn} px-2 py-1 text-xs`} confirmMessage={`Remove ${t.trainer.name} from this batch?`} />
               </li>
             ))}
@@ -71,11 +72,11 @@ export default async function BatchAdminPage({ params }: { params: Promise<{ id:
 
       <section className={`${card} space-y-4`} aria-label="Students">
         <h2 className="font-semibold">Students ({batch.enrollments.length})</h2>
-        {batch.enrollments.length === 0 ? <p className="text-sm text-foreground/60">No students enrolled.</p> : (
+        {batch.enrollments.length === 0 ? <p className="text-sm text-foreground/70">No students enrolled.</p> : (
           <ul className="space-y-2">
             {batch.enrollments.map((e) => (
               <li key={e.id} className="flex items-center justify-between gap-3 text-sm">
-                <span>{e.student.name} <span className="text-foreground/50">{e.student.email}</span></span>
+                <span>{e.student.name} <span className="text-foreground/70">{e.student.email}</span></span>
                 <ActionForm action={removeEnrollment.bind(null, e.id)} submitLabel="Remove" buttonClassName={`${dangerBtn} px-2 py-1 text-xs`} confirmMessage={`Remove ${e.student.name} from the course? Their progress is kept.`} />
               </li>
             ))}
@@ -85,7 +86,7 @@ export default async function BatchAdminPage({ params }: { params: Promise<{ id:
           <ActionForm action={enrollStudent.bind(null, batch.id)} submitLabel="Enroll student" buttonClassName={ghostBtn} className="flex items-end gap-2">
             <select name="studentId" required aria-label="Student" className={`${fieldClass} w-72`}>{studentOptions.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.email})</option>)}</select>
           </ActionForm>
-        ) : <p className="text-sm text-foreground/60">All active students are already enrolled in this course.</p>}
+        ) : <p className="text-sm text-foreground/70">All active students are already enrolled in this course.</p>}
       </section>
 
       <section className={`${card} border-red-200`} aria-label="Danger zone">

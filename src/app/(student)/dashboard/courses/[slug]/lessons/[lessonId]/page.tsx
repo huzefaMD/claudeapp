@@ -23,9 +23,9 @@ export default async function LessonPage({
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_18rem]">
       <article className="space-y-6">
-        <Link href={base} className="text-sm text-brand hover:underline">← {c.course.title}</Link>
+        <Link href={base} className="text-sm text-brand-600 hover:underline">← {c.course.title}</Link>
         <header>
-          <p className="text-sm text-foreground/60">{lesson.moduleTitle}</p>
+          <p className="text-sm text-foreground/70">{lesson.moduleTitle}</p>
           <h1 className="text-2xl font-bold">{lesson.title}</h1>
         </header>
 
@@ -53,7 +53,7 @@ export default async function LessonPage({
             </button>
           </form>
           {prev && <Link href={`${base}/lessons/${prev.id}`} className="text-sm hover:underline">← Previous</Link>}
-          {next && <Link href={`${base}/lessons/${next.id}`} className="text-sm font-medium text-brand hover:underline">Next lesson →</Link>}
+          {next && <Link href={`${base}/lessons/${next.id}`} className="text-sm font-medium text-brand-600 hover:underline">Next lesson →</Link>}
         </div>
       </article>
 

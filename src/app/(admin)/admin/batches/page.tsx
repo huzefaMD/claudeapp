@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { ActionForm, fieldClass } from "@/components/ui/action-form";
+import { ActionForm } from "@/components/ui/action-form";
+import { fieldClass } from "@/components/ui/styles";
 import { createBatch } from "./actions";
 
 export default async function BatchesPage() {
@@ -41,7 +42,7 @@ export default async function BatchesPage() {
             <Link href={`/admin/batches/${b.id}`} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/10 bg-surface p-4 hover:border-brand">
               <div>
                 <p className="font-semibold">{b.name}</p>
-                <p className="text-sm text-foreground/60">{b.course.title} · Trainers: {b.trainers.map((t) => t.trainer.name).join(", ") || "none"}</p>
+                <p className="text-sm text-foreground/70">{b.course.title} · Trainers: {b.trainers.map((t) => t.trainer.name).join(", ") || "none"}</p>
               </div>
               <p className="text-sm text-foreground/70">{b._count.enrollments} students · {b.status.toLowerCase()}</p>
             </Link>

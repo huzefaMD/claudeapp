@@ -16,7 +16,7 @@ export default async function BatchesPage() {
               <Link href={`/trainer/batches/${b.id}`} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/10 bg-surface p-4 hover:border-brand">
                 <div>
                   <p className="font-semibold">{b.name}</p>
-                  <p className="text-sm text-foreground/60">{b.course.title}</p>
+                  <p className="text-sm text-foreground/70">{b.course.title}</p>
                 </div>
                 <p className="text-sm text-foreground/70">{b._count.enrollments} students · {b.status.toLowerCase()}</p>
               </Link>

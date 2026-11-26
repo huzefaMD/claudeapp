@@ -12,13 +12,13 @@ export function SubmissionHistory({ submissions }: { submissions: Sub[] }) {
       {submissions.map((s) => (
         <div key={s.id} className="space-y-3 rounded-xl border border-black/10 bg-surface p-5">
           <p className="text-sm font-semibold">
-            Version {s.version} <span className="font-normal text-foreground/60">· {s.submittedAt.toISOString().slice(0, 16).replace("T", " ")} UTC</span>
+            Version {s.version} <span className="font-normal text-foreground/70">· {s.submittedAt.toISOString().slice(0, 16).replace("T", " ")} UTC</span>
           </p>
           <ul className="space-y-1 text-sm">
-            {s.repoUrl && <li>Repo: <a className="text-brand underline" href={s.repoUrl} target="_blank" rel="noopener noreferrer">{s.repoUrl}</a></li>}
-            {s.demoUrl && <li>Demo: <a className="text-brand underline" href={s.demoUrl} target="_blank" rel="noopener noreferrer">{s.demoUrl}</a></li>}
+            {s.repoUrl && <li>Repo: <a className="text-brand-600 underline" href={s.repoUrl} target="_blank" rel="noopener noreferrer">{s.repoUrl}</a></li>}
+            {s.demoUrl && <li>Demo: <a className="text-brand-600 underline" href={s.demoUrl} target="_blank" rel="noopener noreferrer">{s.demoUrl}</a></li>}
             {s.files.map((f) => (
-              <li key={f.id}>File: <a className="text-brand underline" href={`/api/files/${f.id}`}>{f.fileName}</a> <span className="text-foreground/50">({Math.ceil(f.sizeBytes / 1024)} KB)</span></li>
+              <li key={f.id}>File: <a className="text-brand-600 underline" href={`/api/files/${f.id}`}>{f.fileName}</a> <span className="text-foreground/70">({Math.ceil(f.sizeBytes / 1024)} KB)</span></li>
             ))}
           </ul>
           {s.notes && <p className="whitespace-pre-wrap rounded-lg bg-muted p-3 text-sm">{s.notes}</p>}

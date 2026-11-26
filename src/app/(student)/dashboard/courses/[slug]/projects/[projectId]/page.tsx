@@ -31,7 +31,7 @@ export default async function ProjectPage({
 
   return (
     <div className="space-y-6">
-      <Link href={`/dashboard/courses/${slug}`} className="text-sm text-brand hover:underline">← {c.course.title}</Link>
+      <Link href={`/dashboard/courses/${slug}`} className="text-sm text-brand-600 hover:underline">← {c.course.title}</Link>
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-bold">{project.title}</h1>
         <StatusBadge status={status} />
