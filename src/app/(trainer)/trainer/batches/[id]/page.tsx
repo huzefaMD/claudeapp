@@ -5,15 +5,12 @@ import { ProgressBar } from "@/components/ui/progress-bar";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { fmtDateTime } from "@/lib/format";
 
-const WEEK = 7 * 24 * 3600 * 1000;
-
 export default async function BatchPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await getTrainer();
   const d = await getBatchDetail(user.id, id);
   if (!d) notFound();
   const { batch, rows, totalLessons } = d;
-  const now = Date.now();
 
   return (
     <div className="space-y-6">
@@ -42,7 +39,6 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
             </thead>
             <tbody className="divide-y divide-black/5">
               {rows.map((r) => {
-                const stale = batch.status === "RUNNING" && (!r.lastActivity || now - r.lastActivity.getTime() > WEEK);
                 return (
                   <tr key={r.student.id}>
                     <td className="px-4 py-3">
@@ -73,7 +69,7 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
                     </td>
                     <td className="px-4 py-3">
                       {r.lastActivity ? fmtDateTime(r.lastActivity) : "No activity"}
-                      {stale && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800">Inactive 7d+</span>}
+                      {r.inactive && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800">Inactive 7d+</span>}
                     </td>
                   </tr>
                 );

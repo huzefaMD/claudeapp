@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  output: "standalone", // minimal self-contained server for Docker
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {

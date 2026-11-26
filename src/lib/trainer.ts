@@ -124,6 +124,8 @@ export async function getBatchDetail(trainerId: string, batchId: string) {
     select: { id: true, studentId: true, projectId: true, status: true },
   });
 
+  const now = Date.now();
+  const WEEK = 7 * 24 * 3600 * 1000;
   const progressBy = new Map(progress.map((p) => [p.studentId, p]));
   const ungradedBy = new Map(ungraded.map((u) => [u.studentId, u._count._all]));
   const rows = batch.enrollments.map((e) => {
@@ -134,6 +136,8 @@ export async function getBatchDetail(trainerId: string, batchId: string) {
       done,
       percent: totalLessons === 0 ? 0 : Math.round((done / totalLessons) * 100),
       lastActivity: p?._max.completedAt ?? null,
+      // Running batch and no lesson activity in the last 7 days (or ever).
+      inactive: batch.status === "RUNNING" && (!p?._max.completedAt || now - p._max.completedAt.getTime() > WEEK),
       ungradedAssignments: ungradedBy.get(e.student.id) ?? 0,
       projects: projects.map((pr) => {
         const sp = studentProjects.find((x) => x.studentId === e.student.id && x.projectId === pr.id);

@@ -1,0 +1,57 @@
+# Production-style stack: PostgreSQL + migrations + the app.
+#   cp .env.example .env   # then set real values (see README)
+#   docker compose up -d --build
+#   docker compose run --rm tools npx tsx scripts/create-admin.ts   # first admin
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: huzefai
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: huzefai
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U huzefai -d huzefai"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    build: { context: ., target: builder }
+    command: npx prisma migrate deploy
+    environment:
+      DATABASE_URL: postgresql://huzefai:${POSTGRES_PASSWORD}@db:5432/huzefai?schema=public
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  app:
+    build: { context: ., target: runner }
+    restart: unless-stopped
+    ports: ["3000:3000"]
+    environment:
+      DATABASE_URL: postgresql://huzefai:${POSTGRES_PASSWORD}@db:5432/huzefai?schema=public
+      AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env (openssl rand -base64 32)}
+      AUTH_TRUST_HOST: "true" # required when running behind a reverse proxy
+    volumes:
+      - uploads:/data/storage
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  # One-off tasks: docker compose run --rm tools <command>
+  tools:
+    build: { context: ., target: builder }
+    profiles: ["tools"]
+    environment:
+      DATABASE_URL: postgresql://huzefai:${POSTGRES_PASSWORD}@db:5432/huzefai?schema=public
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_NAME: ${ADMIN_NAME:-Administrator}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  uploads:
