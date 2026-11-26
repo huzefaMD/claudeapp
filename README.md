@@ -67,11 +67,37 @@ ADMIN_EMAIL=you@example.com ADMIN_NAME="Your Name" ADMIN_PASSWORD='min 10 charac
 ```
 
 - Put the app behind a TLS-terminating reverse proxy (`AUTH_TRUST_HOST=true` is already set).
-- Uploaded files live in the `uploads` volume (`STORAGE_DIR`, default `/data/storage`). Back up
-  both volumes (`pgdata`, `uploads`).
+- Uploaded files live in the `uploads` volume by default (see [File storage](#file-storage)). Back up
+  the `pgdata` volume, and `uploads` too unless you use S3-compatible storage.
 - Upgrade: `git pull && docker compose up -d --build` (migrations run automatically).
 - Without Docker: `npm run build`, `npm run db:deploy`, then run `.next/standalone/server.js`
   after copying `public/` and `.next/static/` next to it.
+
+## File storage
+
+Uploads (project files, assignment files) go through one interface, `FileStorage` in
+`src/lib/storage.ts`, chosen with `STORAGE_DRIVER`:
+
+| Driver | Use for | Config |
+| --- | --- | --- |
+| `local` (default) | development, single-server deployments | `STORAGE_DIR` |
+| `s3` | production: AWS S3, **Cloudflare R2**, MinIO, any S3-compatible service | `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT` (R2/MinIO), `S3_ACCESS_KEY_ID` + `S3_SECRET_ACCESS_KEY` (or an IAM role), `S3_FORCE_PATH_STYLE` |
+
+Keep the bucket **private**: files are only ever served through the app's access-checked
+download routes. Objects are stored under an `uploads/` prefix as opaque `application/octet-stream`.
+
+**Moving existing local files to S3** (storage keys are identical across drivers, so the database
+needs no changes; the script is safe to re-run):
+
+```bash
+STORAGE_DRIVER=s3 S3_BUCKET=... S3_REGION=... npm run storage:migrate -- --dry-run   # preview
+STORAGE_DRIVER=s3 S3_BUCKET=... S3_REGION=... npm run storage:migrate                # copy
+# then set STORAGE_DRIVER=s3 for the app and restart
+```
+
+With Docker, run it as `docker compose run --rm tools npm run storage:migrate` (the `tools`
+service mounts the `uploads` volume). It reports any file referenced in the database but missing
+on disk, and exits non-zero in that case.
 
 ## Testing
 
@@ -86,6 +112,10 @@ npm run a11y         # axe-core audit of every main screen, all roles
 The e2e suites use [Playwright](https://playwright.dev) (install it and Chromium separately:
 `npm i -D playwright && npx playwright install chromium`) and `psql`. They read `E2E_BASE_URL`
 and `E2E_DATABASE_URL` and clean up the data they create.
+
+`npm run test:unit` also checks the S3 driver when `TEST_S3_ENDPOINT` points at an S3-compatible
+server (e.g. `moto_server -p 5055` or MinIO); to run the upload suites against S3, start the app with
+`STORAGE_DRIVER=s3` and the `S3_*` variables.
 
 ## Project layout
 
@@ -113,5 +143,5 @@ e2e/                 browser + unit tests
 ## Known gaps
 
 Not yet built: login rate limiting and security headers, self-service password reset/change,
-email delivery (notifications are in-app only), cloud file storage (S3/R2/Blob, behind the
-`FileStorage` interface in `src/lib/storage.ts`), server-generated certificate PDFs, and charts/time-series in reports (tables and CSV only).
+email delivery (notifications are in-app only), a Vercel Blob storage driver (S3 and R2 are
+supported), server-generated certificate PDFs, and charts/time-series in reports (tables and CSV only).

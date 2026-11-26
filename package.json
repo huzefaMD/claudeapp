@@ -11,12 +11,14 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "admin:create": "tsx scripts/create-admin.ts",
-    "test:unit": "tsx e2e/workflow.test.ts && tsx e2e/reports.test.ts",
+    "test:unit": "tsx e2e/workflow.test.ts && tsx e2e/reports.test.ts && tsx e2e/storage.test.ts",
     "e2e": "node e2e/run-all.js",
     "db:deploy": "prisma migrate deploy",
-    "a11y": "node e2e/a11y.js"
+    "a11y": "node e2e/a11y.js",
+    "storage:migrate": "tsx scripts/migrate-storage.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1178.0",
     "@prisma/client": "^6.19.3",
     "bcryptjs": "^3.0.3",
     "next": "16.4.6",

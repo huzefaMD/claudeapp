@@ -1,6 +1,6 @@
 import { getActiveUser } from "@/lib/guards";
 import { db } from "@/lib/db";
-import { storage } from "@/lib/storage";
+import { storage, StorageNotFoundError } from "@/lib/storage";
 import { trainerCanReview } from "@/lib/trainer";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -21,7 +21,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     (role === "TRAINER" && (await trainerCanReview(userId, sub.studentId, sub.assignment.courseId)));
   if (!allowed) return new Response("Not found", { status: 404 });
 
-  const data = await storage.get(sub.fileKey);
+  let data: Buffer;
+  try {
+    data = await storage.get(sub.fileKey);
+  } catch (e) {
+    if (e instanceof StorageNotFoundError) return new Response("Not found", { status: 404 });
+    throw e;
+  }
   return new Response(new Uint8Array(data), {
     headers: {
       "Content-Type": sub.mimeType ?? "application/octet-stream",
