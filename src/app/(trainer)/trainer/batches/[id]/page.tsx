@@ -22,6 +22,12 @@ export default async function BatchPage({ params }: { params: Promise<{ id: stri
         </p>
       </header>
 
+      {rows.length > 0 && (
+        <a href={`/trainer/batches/${batch.id}/export`} className="inline-block rounded-lg bg-muted px-3 py-1.5 text-sm hover:bg-black/10">
+          Download progress (CSV)
+        </a>
+      )}
+
       {rows.length === 0 ? (
         <p className="rounded-xl bg-surface p-6 text-foreground/70">No students enrolled in this batch yet.</p>
       ) : (

@@ -12,7 +12,7 @@ const AXE = require.resolve("axe-core/axe.min.js");
     anon: ["/", "/login"],
     "student@huzefai.dev": ["/dashboard", "/dashboard/courses/devops-foundations", `/dashboard/courses/devops-foundations/lessons/${lesson}`, `/dashboard/courses/devops-foundations/projects/${project}`, `/dashboard/courses/devops-foundations/assignments/${assignment}`, "/dashboard/announcements", "/dashboard/certificates"],
     "trainer@huzefai.dev": ["/trainer", "/trainer/batches", `/trainer/batches/${batch}`, "/trainer/reviews", "/trainer/assignments", "/trainer/announcements"],
-    "admin@huzefai.dev": ["/admin", "/admin/users", "/admin/courses", `/admin/courses/${course}`, "/admin/batches", `/admin/batches/${batch}`, "/admin/announcements", "/admin/certificates"],
+    "admin@huzefai.dev": ["/admin", "/admin/users", "/admin/courses", `/admin/courses/${course}`, "/admin/batches", `/admin/batches/${batch}`, "/admin/announcements", "/admin/certificates", "/admin/reports"],
   };
   const br = await chromium.launch();
   const agg = new Map();

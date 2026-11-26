@@ -11,7 +11,7 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "admin:create": "tsx scripts/create-admin.ts",
-    "test:unit": "tsx e2e/workflow.test.ts",
+    "test:unit": "tsx e2e/workflow.test.ts && tsx e2e/reports.test.ts",
     "e2e": "node e2e/run-all.js",
     "db:deploy": "prisma migrate deploy",
     "a11y": "node e2e/a11y.js"

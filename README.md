@@ -11,8 +11,8 @@ Prisma 6, PostgreSQL, Auth.js v5 (credentials), Zod.
 | Role | Can do |
 | --- | --- |
 | **Student** | Work through enrolled courses and lessons, submit projects (repo/demo links + files, resubmit after feedback), submit assignments, read announcements, earn and share certificates. |
-| **Trainer** | See only their assigned batches: per-student progress, review project submissions (approve / request changes), grade assignments, post batch announcements. |
-| **Admin** | Manage users (create, suspend, role, reset password), build courses (modules, lessons, projects, assignments), create batches, assign trainers, enroll students, post announcements, revoke/reinstate certificates. Every admin action is audit-logged. |
+| **Trainer** | See only their assigned batches: per-student progress, review project submissions (approve / request changes), grade assignments, post batch announcements, export their batch's progress as CSV. |
+| **Admin** | Manage users (create, suspend, role, reset password), build courses (modules, lessons, projects, assignments), create batches, assign trainers, enroll students, post announcements, revoke/reinstate certificates, and view progress reports (per course and per batch) with CSV export. Every admin action is audit-logged. |
 
 Courses are created in the admin UI, never in code. There is no self-signup: accounts are created by an admin.
 
@@ -26,6 +26,14 @@ NOT_STARTED → IN_PROGRESS → SUBMITTED → UNDER_REVIEW → APPROVED
 
 Transitions live in `src/lib/workflow.ts` and are applied with guarded updates, so concurrent
 reviewers or double clicks can't both decide a submission.
+
+### Reports
+
+`/admin/reports` summarises each course and batch (enrolled, certified, average lesson progress,
+projects approved, average assignment score) and exports student-level progress as CSV (all, or
+filtered by course or batch). Trainers can export their own batches only. Exports neutralise
+spreadsheet formulas (`= + - @`) in text cells, since students choose their own names. Dropped
+enrollments are left out of the summaries but kept in the CSV; revoked certificates don't count as certified.
 
 ### Certificates
 
@@ -106,5 +114,4 @@ e2e/                 browser + unit tests
 
 Not yet built: login rate limiting and security headers, self-service password reset/change,
 email delivery (notifications are in-app only), cloud file storage (S3/R2/Blob, behind the
-`FileStorage` interface in `src/lib/storage.ts`), server-generated certificate PDFs, and reports
-beyond the dashboard counts.
+`FileStorage` interface in `src/lib/storage.ts`), server-generated certificate PDFs, and charts/time-series in reports (tables and CSV only).
