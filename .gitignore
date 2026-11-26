@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.env
+
+/src/generated/prisma
+/storage
+
+# keep the template, ignore real env files
+!.env.example
