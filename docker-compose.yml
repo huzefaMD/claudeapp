@@ -1,7 +1,7 @@
 # Production-style stack: PostgreSQL + migrations + the app.
 #   cp .env.example .env   # then set real values (see README)
 #   docker compose up -d --build
-#   docker compose run --rm tools npx tsx scripts/create-admin.ts   # first admin
+#   docker compose run --rm tools node scripts/create-admin.mjs   # first admin
 services:
   db:
     image: postgres:16

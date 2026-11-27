@@ -64,7 +64,7 @@ plus `trainer2@` / `student2@` (not assigned to anything; used by the access-con
 cp .env.example .env            # set POSTGRES_PASSWORD and AUTH_SECRET
 docker compose up -d --build    # db → migrations → app on :3000
 ADMIN_EMAIL=you@example.com ADMIN_NAME="Your Name" ADMIN_PASSWORD='min 10 characters' \
-  docker compose run --rm tools npx tsx scripts/create-admin.ts
+  docker compose run --rm tools node scripts/create-admin.mjs
 ```
 
 - Put the app behind a TLS-terminating reverse proxy (`AUTH_TRUST_HOST=true` is already set).
@@ -72,7 +72,8 @@ ADMIN_EMAIL=you@example.com ADMIN_NAME="Your Name" ADMIN_PASSWORD='min 10 charac
   the `pgdata` volume, and `uploads` too unless you use S3-compatible storage.
 - Upgrade: `git pull && docker compose up -d --build` (migrations run automatically).
 - The image runs as a non-root user, restarts automatically, and has a health check on `/login`
-  (`docker compose ps` shows `healthy`). It contains only the built server (no source, tests or docs).
+  (`docker compose ps` shows `healthy`). It contains the built server and the Prisma migration CLI
+  (about 740 MB), but no source, tests or docs.
 - Without Docker: `npm run build`, `npm run db:deploy`, then run `.next/standalone/server.js`
   after copying `public/` and `.next/static/` next to it. Note that `next build` copies a local
   `.env` into `.next/standalone/`; don't ship that folder to a server you don't control.
@@ -130,7 +131,7 @@ Set these in `.env` (copy `.env.example`; with Docker Compose that file feeds th
 | `MAIL_DRIVER`, `SMTP_*`, `MAIL_FROM` | see [Email](#email). Without them, password reset emails are not sent |
 | `STORAGE_DRIVER` + `S3_*` | optional; local disk by default (see [File storage](#file-storage)) |
 
-Then: start the stack, create the first admin (`docker compose run --rm tools npx tsx scripts/create-admin.ts`
+Then: start the stack, create the first admin (`docker compose run --rm tools node scripts/create-admin.mjs`
 with `ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD`), and **never run `db:seed` in production** (it creates
 demo accounts with a published password).
 
@@ -147,6 +148,43 @@ in front that provides TLS. You do **not** need to run your own reverse proxy:
 
 The app also works over plain HTTP (for a trusted internal network or a quick trial): the strict
 CSP and all other protections stay on, and the browser is just not told to upgrade requests to HTTPS.
+
+## Deploying to a hosting platform
+
+Any platform that runs a Docker image and provides HTTPS and a managed PostgreSQL works (Render,
+Railway, Fly.io, ...). The image sets itself up from environment variables, so no shell is needed:
+
+1. Create a PostgreSQL database on the platform and copy its connection string.
+2. Create a web service **from this repository's `Dockerfile`** (build the default/last stage).
+3. Set these environment variables:
+
+   | Variable | Value |
+   | --- | --- |
+   | `DATABASE_URL` | the platform's connection string. If it requires SSL, add `?sslmode=require` |
+   | `AUTH_SECRET` | a fresh value: `openssl rand -base64 32` |
+   | `APP_URL` | the service's public `https://` address (used in email links) |
+   | `RUN_MIGRATIONS` | `true`: the container applies pending migrations on every start and refuses to start if one fails |
+   | `ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD` | your first admin. Created on boot **only if no admin exists**; **delete `ADMIN_PASSWORD` after you've signed in** |
+   | `STORAGE_DRIVER`, `S3_*` | **required**, see below |
+   | `MAIL_DRIVER`, `SMTP_*`, `MAIL_FROM` | optional, see [Email](#email) |
+
+   Do not set `PORT` (the platform does; the image follows it) and leave `TRUST_PROXY` unset.
+4. Set the platform's health check path to `/login` (or rely on the image's built-in `HEALTHCHECK`).
+5. Deploy, open the URL, sign in as your admin, and create courses, batches and users from the admin area.
+
+**Uploads need persistent storage.** Platform filesystems are normally wiped on every deploy, so with
+the default local-disk driver students' uploaded files would silently disappear. Either set
+`STORAGE_DRIVER=s3` with an S3-compatible bucket (AWS S3, Cloudflare R2, ...; see [File storage](#file-storage)),
+or attach a persistent disk/volume to the service and mount it at `/data/storage` (one instance only).
+
+Notes:
+- **Several instances are fine** when you use S3 storage: sessions are stateless, rate limits live
+  in the database, and migrations take a database lock, so instances starting together migrate once.
+- If your platform has a separate "pre-deploy"/"release" command, `RUN_MIGRATIONS=true` is simpler;
+  you can instead run `node node_modules/prisma/build/index.js migrate deploy` there.
+- Gmail email uses SMTP on ports 465/587: check that your platform's plan allows outbound SMTP
+  (some free tiers block it). If it does, use a provider with an SMTP relay on an allowed port.
+- Never run `db:seed` on a platform database (demo accounts with a published password).
 
 ## File storage
 
@@ -196,7 +234,8 @@ server (e.g. `moto_server -p 5055` or MinIO); to run the upload suites against S
 
 ```
 prisma/              schema, migrations, dev seed
-scripts/             create-admin.ts (production bootstrap)
+scripts/             create-admin.mjs (first admin), migrate-storage.ts
+docker-entrypoint.sh optional migrate-on-start + first-admin bootstrap for single-container deploys
 src/auth*.ts         Auth.js config (edge-safe config split from the DB-backed one)
 src/proxy.ts         optimistic role-based redirects (cookie-only)
 src/lib/guards.ts    server-side role + active-status checks (the real enforcement)
