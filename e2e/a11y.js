@@ -9,10 +9,10 @@ const AXE = require.resolve("axe-core/axe.min.js");
   const course = sql(`select id from \\"Course\\" limit 1`), batch = sql(`select id from \\"Batch\\" limit 1`);
   const lesson = sql(`select id from \\"Lesson\\" limit 1`), project = sql(`select id from \\"Project\\" limit 1`), assignment = sql(`select id from \\"Assignment\\" limit 1`);
   const plan = {
-    anon: ["/", "/login"],
-    "student@huzefai.dev": ["/dashboard", "/dashboard/courses/devops-foundations", `/dashboard/courses/devops-foundations/lessons/${lesson}`, `/dashboard/courses/devops-foundations/projects/${project}`, `/dashboard/courses/devops-foundations/assignments/${assignment}`, "/dashboard/announcements", "/dashboard/certificates"],
-    "trainer@huzefai.dev": ["/trainer", "/trainer/batches", `/trainer/batches/${batch}`, "/trainer/reviews", "/trainer/assignments", "/trainer/announcements"],
-    "admin@huzefai.dev": ["/admin", "/admin/users", "/admin/courses", `/admin/courses/${course}`, "/admin/batches", `/admin/batches/${batch}`, "/admin/announcements", "/admin/certificates", "/admin/reports"],
+    anon: ["/", "/login", "/forgot-password", "/reset-password/not-a-real-token"],
+    "student@huzefai.dev": ["/dashboard", "/dashboard/courses/devops-foundations", `/dashboard/courses/devops-foundations/lessons/${lesson}`, `/dashboard/courses/devops-foundations/projects/${project}`, `/dashboard/courses/devops-foundations/assignments/${assignment}`, "/dashboard/announcements", "/dashboard/certificates", "/account"],
+    "trainer@huzefai.dev": ["/trainer", "/trainer/batches", `/trainer/batches/${batch}`, "/trainer/reviews", "/trainer/assignments", "/trainer/announcements", "/account"],
+    "admin@huzefai.dev": ["/admin", "/admin/users", "/admin/courses", `/admin/courses/${course}`, "/admin/batches", `/admin/batches/${batch}`, "/admin/announcements", "/admin/certificates", "/admin/reports", "/account"],
   };
   const br = await chromium.launch();
   const agg = new Map();

@@ -63,7 +63,7 @@ export async function resetPassword(userId: string, fd: FormData): Promise<Actio
   if (!p.success) return { error: p.error.issues[0].message };
   const target = await db.user.findUnique({ where: { id: userId } });
   if (!target) return { error: "User not found." };
-  await db.user.update({ where: { id: userId }, data: { passwordHash: await bcrypt.hash(p.data, 10) } });
+  await db.user.update({ where: { id: userId }, data: { passwordHash: await bcrypt.hash(p.data, 10), passwordChangedAt: new Date() } });
   await audit(admin.id, "user.reset_password", "User", userId, { email: target.email });
   return { ok: true, message: "Password updated." };
 }

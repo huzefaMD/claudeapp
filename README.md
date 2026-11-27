@@ -10,6 +10,7 @@ Prisma 6, PostgreSQL, Auth.js v5 (credentials), Zod.
 
 | Role | Can do |
 | --- | --- |
+| **Everyone** | Reset a forgotten password by email, change their password, and choose whether to receive notification emails (Account page). |
 | **Student** | Work through enrolled courses and lessons, submit projects (repo/demo links + files, resubmit after feedback), submit assignments, read announcements, earn and share certificates. |
 | **Trainer** | See only their assigned batches: per-student progress, review project submissions (approve / request changes), grade assignments, post batch announcements, export their batch's progress as CSV. |
 | **Admin** | Manage users (create, suspend, role, reset password), build courses (modules, lessons, projects, assignments), create batches, assign trainers, enroll students, post announcements, revoke/reinstate certificates, and view progress reports (per course and per batch) with CSV export. Every admin action is audit-logged. |
@@ -73,6 +74,46 @@ ADMIN_EMAIL=you@example.com ADMIN_NAME="Your Name" ADMIN_PASSWORD='min 10 charac
 - Without Docker: `npm run build`, `npm run db:deploy`, then run `.next/standalone/server.js`
   after copying `public/` and `.next/static/` next to it.
 
+## Email
+
+Email is used for **password reset** (`/forgot-password`) and for **notification copies**: a trainer is
+emailed when work is submitted; a student when a project is reviewed, an assignment is graded, an
+announcement is posted, or a certificate is earned. Everyone can opt out on their Account page
+(in-app notifications always remain). A failed email is logged and never breaks the action that
+triggered it.
+
+`MAIL_DRIVER=console` (the default) only logs messages, so development can't email real people.
+In production, with `console`, message bodies are not logged at all (they can contain reset links).
+
+### Sending with Gmail
+
+1. Use a Google account with **2-Step Verification** on, then create an **App Password**
+   (Google Account → Security → 2-Step Verification → App passwords). It's a 16-character code.
+   Your normal password will not work, and shouldn't be used here.
+2. Set in `.env` (or your hosting environment):
+
+   ```bash
+   APP_URL=https://learn.yourdomain.com     # used in email links; required
+   MAIL_DRIVER=smtp
+   SMTP_USER=you@gmail.com
+   SMTP_PASSWORD=abcdefghijklmnop            # the App Password
+   MAIL_FROM="HuzefAI <you@gmail.com>"       # Gmail sends from the authenticated account anyway
+   # SMTP_HOST=smtp.gmail.com, SMTP_PORT=465 are the defaults
+   ```
+3. Restart, open `/forgot-password`, and request a reset for your own account to test it.
+
+**Limits:** a free Gmail account may send about 500 recipients/day (about 2,000 on Google Workspace).
+A batch announcement counts one per student, and Gmail rejects mail over the limit (logged as
+`[mail] failed to email …`). For larger cohorts, point the same `SMTP_*` variables at a transactional
+provider (Amazon SES, Resend, Postmark, SendGrid) with no code changes.
+
+### Password reset and sessions
+
+Reset links are single-use, expire after 1 hour, and only the newest link works. Only a SHA-256 of
+each token is stored. The forgot-password form gives the same answer whether or not an account
+exists, and sends at most one email per account per minute. Changing or resetting a password (or an
+admin resetting it) ends every existing session of that user.
+
 ## File storage
 
 Uploads (project files, assignment files) go through one interface, `FileStorage` in
@@ -105,7 +146,7 @@ on disk, and exits non-zero in that case.
 npm run test:unit    # workflow state machine
 npm run lint
 npm run build && npm run start -- -p 3100   # in one terminal… (prints a harmless "standalone" warning)
-npm run e2e          # …browser suites (needs a freshly seeded dev DB)
+npm run e2e          # …browser suites (needs a freshly seeded dev DB; the email suite starts its own app + SMTP sink, so run `npm run build` first)
 npm run a11y         # axe-core audit of every main screen, all roles
 ```
 
@@ -128,7 +169,7 @@ src/lib/guards.ts    server-side role + active-status checks (the real enforceme
 src/lib/             workflow, certificates, storage, trainer/student queries
 src/app/(student)    student area      src/app/(trainer)  trainer area
 src/app/(admin)      admin area        src/app/verify     public certificate check
-e2e/                 browser + unit tests
+e2e/                 browser + unit tests (incl. email suite with a local SMTP sink)
 ```
 
 ## Security model
@@ -138,10 +179,9 @@ e2e/                 browser + unit tests
 - Trainers reach student data only through `BatchTrainer → Batch → Enrollment`.
 - Uploads: extension allow-list, size/count limits, server-derived content types, random storage
   keys, downloads only via access-checked routes as attachments with `nosniff`.
-- Suspended users are signed out of live sessions and blocked from file downloads.
+- Suspended users are signed out of live sessions and blocked from file downloads; a password change ends all of a user's sessions (each JWT carries a password version that guards compare with the database).
 
 ## Known gaps
 
-Not yet built: login rate limiting and security headers, self-service password reset/change,
-email delivery (notifications are in-app only), a Vercel Blob storage driver (S3 and R2 are
+Not yet built: login rate limiting and security headers, a Vercel Blob storage driver (S3 and R2 are
 supported), server-generated certificate PDFs, and charts/time-series in reports (tables and CSV only).

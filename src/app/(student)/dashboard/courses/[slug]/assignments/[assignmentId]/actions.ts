@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/guards";
+import { emailUsers } from "@/lib/notify";
 import { mimeFor, safeFileName, storage, validateFiles } from "@/lib/storage";
 
 export type AssignState = { error?: string; ok?: boolean; values?: { answer: string } } | undefined;
@@ -71,6 +72,7 @@ export async function submitAssignment(_prev: AssignState, formData: FormData): 
         link: `/trainer/assignments/${sub!.id}`,
       })),
     });
+    void emailUsers(trainers.map((t) => t.trainerId), `${user.name} submitted "${assignment.title}"`, `${user.name} submitted the assignment "${assignment.title}" and it's ready to grade.`, `/trainer/assignments/${sub!.id}`);
   }
   revalidatePath(`/dashboard/courses/${assignment.course.slug}`);
   revalidatePath(`/dashboard/courses/${assignment.course.slug}/assignments/${assignment.id}`);

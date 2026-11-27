@@ -1,6 +1,7 @@
 import { randomInt } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
+import { emailUsers } from "@/lib/notify";
 
 // No 0/O/1/I/L: codes are read aloud and typed by humans. 31^12 ≈ 2^59 possibilities.
 const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -42,7 +43,7 @@ export async function issueCertificateIfEligible(studentId: string, courseId: st
   const course = await db.course.findUnique({ where: { id: courseId }, select: { title: true } });
   if (!course) return null;
   try {
-    return await db.$transaction(async (tx) => {
+    const issued = await db.$transaction(async (tx) => {
       const cert = await tx.certificate.create({ data: { code: generateCode(), studentId, courseId } });
       await tx.enrollment.updateMany({ where: { studentId, courseId, status: "ACTIVE" }, data: { status: "COMPLETED" } });
       await tx.notification.create({
@@ -51,6 +52,8 @@ export async function issueCertificateIfEligible(studentId: string, courseId: st
       await tx.auditLog.create({ data: { action: "certificate.issue", entity: "Certificate", entityId: cert.id, meta: { studentId, courseId } } });
       return cert;
     });
+    void emailUsers([studentId], `You earned a certificate: ${course.title}`, `Congratulations! You've completed "${course.title}". Your certificate code is ${issued.code}. You can view, print and share it from your certificates page.`, "/dashboard/certificates");
+    return issued;
   } catch (e) {
     // Two triggers racing: the unique (studentId, courseId) constraint means one wins.
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return null;

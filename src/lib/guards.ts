@@ -11,6 +11,8 @@ export async function requireRole(...roles: Role[]) {
   if (!roles.includes(session.user.role)) redirect(HOME_BY_ROLE[session.user.role]);
   const user = await db.user.findUnique({ where: { id: session.user.id } });
   if (!user || user.status !== "ACTIVE") redirect("/api/session-ended");
+  // Password changed/reset after this session was issued: end it (stateless JWTs can't be revoked otherwise).
+  if ((session.user.pwv ?? 0) !== (user.passwordChangedAt?.getTime() ?? 0)) redirect("/api/session-ended?reason=password");
   return user;
 }
 
@@ -26,7 +28,9 @@ export async function getActiveUser() {
   if (!session?.user) return null;
   const user = await db.user.findUnique({
     where: { id: session.user.id },
-    select: { id: true, role: true, status: true },
+    select: { id: true, role: true, status: true, passwordChangedAt: true },
   });
-  return user && user.status === "ACTIVE" ? user : null;
+  if (!user || user.status !== "ACTIVE") return null;
+  if ((session.user.pwv ?? 0) !== (user.passwordChangedAt?.getTime() ?? 0)) return null;
+  return user;
 }

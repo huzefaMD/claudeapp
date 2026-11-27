@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/guards";
+import { emailUsers } from "@/lib/notify";
 import { trainerCanReview } from "@/lib/trainer";
 
 export type GradeState = { error?: string; values?: { score: string; feedback: string } } | undefined;
@@ -48,6 +49,12 @@ export async function submitGrade(_prev: GradeState, formData: FormData): Promis
       link: `/dashboard/courses/${sub.assignment.course.slug}/assignments/${sub.assignmentId}`,
     },
   });
+  void emailUsers(
+    [sub.studentId],
+    `"${sub.assignment.title}" graded: ${score}/${sub.assignment.maxScore}`,
+    `${trainer.name} graded your assignment: ${score}/${sub.assignment.maxScore}.${feedback ? `\n\nFeedback:\n${feedback}` : ""}`,
+    `/dashboard/courses/${sub.assignment.course.slug}/assignments/${sub.assignmentId}`,
+  );
   revalidatePath("/trainer", "layout");
   redirect("/trainer/assignments");
 }

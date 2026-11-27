@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { loginAction } from "./actions";
 
@@ -18,6 +19,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
         <input name="password" type="password" required autoComplete="current-password" className={input} />
       </label>
       {state?.error && <p role="alert" className="text-sm text-red-400">{state.error}</p>}
+      <p className="text-sm"><Link href="/forgot-password" className="text-accent-cyan hover:underline">Forgot your password?</Link></p>
       <button disabled={pending} className="w-full rounded-lg bg-brand py-2 font-medium hover:bg-brand-600 disabled:opacity-60">
         {pending ? "Signing in…" : "Sign in"}
       </button>

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { issueCertificateIfEligible } from "@/lib/certificates";
 import { requireRole } from "@/lib/guards";
+import { emailUsers } from "@/lib/notify";
 import { trainerCanReview } from "@/lib/trainer";
 import { allowedFrom, targetOf } from "@/lib/workflow";
 
@@ -88,6 +89,13 @@ export async function submitReview(_prev: ReviewState, formData: FormData): Prom
     if (e instanceof Error && e.message === "STATE") return fail("This submission was already reviewed or isn't awaiting review.");
     throw e;
   }
+  const verdict = decision === "APPROVED" ? "approved" : "needs changes";
+  void emailUsers(
+    [sp.studentId],
+    `Your project "${sp.project.title}" ${decision === "APPROVED" ? "was approved" : "needs changes"}`,
+    `${trainer.name} reviewed your project (${verdict}${score != null ? `, score ${score}/100` : ""}).${feedback ? `\n\nFeedback:\n${feedback}` : ""}`,
+    `/dashboard/courses/${sp.project.course.slug}/projects/${sp.projectId}`,
+  );
   if (decision === "APPROVED") await issueCertificateIfEligible(sp.studentId, sp.project.courseId);
   revalidatePath("/trainer", "layout");
   redirect("/trainer");

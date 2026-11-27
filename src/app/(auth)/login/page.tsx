@@ -1,16 +1,20 @@
 import { Suspense } from "react";
 import { LoginForm } from "./login-form";
 
+const BANNERS: Record<string, { text: string; style: string }> = {
+  inactive: { text: "Your account is suspended or no longer exists. Contact an administrator.", style: "bg-amber-100 text-amber-900" },
+  password: { text: "Your password was changed, so you've been signed out. Sign in again.", style: "bg-amber-100 text-amber-900" },
+  reset: { text: "Password updated. Sign in with your new password.", style: "bg-green-100 text-green-900" },
+};
+
 async function LoginContent({ searchParams }: { searchParams: Promise<{ callbackUrl?: string; reason?: string }> }) {
   const { callbackUrl, reason } = await searchParams;
   // Only allow same-site relative redirects
   const safe = callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : undefined;
   return (
     <div className="w-full max-w-sm space-y-3">
-      {reason === "inactive" && (
-        <p role="status" className="rounded-lg bg-amber-100 p-3 text-sm text-amber-900">
-          Your account is suspended or no longer exists. Contact an administrator.
-        </p>
+      {reason && BANNERS[reason] && (
+        <p role="status" className={`rounded-lg p-3 text-sm ${BANNERS[reason].style}`}>{BANNERS[reason].text}</p>
       )}
       <LoginForm callbackUrl={safe} />
     </div>

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/guards";
+import { emailUsers } from "@/lib/notify";
 import { mimeFor, safeFileName, storage, validateFiles } from "@/lib/storage";
 import { allowedFrom, targetOf } from "@/lib/workflow";
 
@@ -108,6 +109,8 @@ export async function submitProject(_prev: FormState, formData: FormData): Promi
     });
   }
 
+  const notifyIds: string[] = [];
+  let submittedVersion = 0;
   try {
     await db.$transaction(async (tx) => {
       // Atomic guard: only one concurrent submit can move the status.
@@ -118,11 +121,13 @@ export async function submitProject(_prev: FormState, formData: FormData): Promi
       if (moved.count !== 1) throw new Error("STATE");
       const last = await tx.submission.aggregate({ where: { studentProjectId: sp.id }, _max: { version: true } });
       const version = (last._max.version ?? 0) + 1;
+      submittedVersion = version;
       await tx.submission.create({
         data: { studentProjectId: sp.id, version, repoUrl, demoUrl, notes, files: { create: stored } },
       });
       if (enrollment.batchId) {
         const trainers = await tx.batchTrainer.findMany({ where: { batchId: enrollment.batchId } });
+        notifyIds.push(...trainers.map((t) => t.trainerId));
         await tx.notification.createMany({
           data: trainers.map((t) => ({
             userId: t.trainerId,
@@ -137,6 +142,7 @@ export async function submitProject(_prev: FormState, formData: FormData): Promi
     if (e instanceof Error && e.message === "STATE") return fail("This project can't be submitted right now.");
     throw e;
   }
+  void emailUsers(notifyIds, `${user.name} submitted "${project.title}"`, `${user.name} submitted "${project.title}" (version ${submittedVersion}) and it's waiting for your review.`, `/trainer/reviews/${sp.id}`);
   refresh(project.course.slug, projectId);
   return { ok: true };
 }

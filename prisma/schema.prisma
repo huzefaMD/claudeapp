@@ -75,15 +75,17 @@ enum NotificationType {
 // ───────── Users ─────────
 
 model User {
-  id           String     @id @default(cuid())
-  email        String     @unique
-  name         String
-  passwordHash String
-  role         Role       @default(STUDENT)
-  status       UserStatus @default(ACTIVE)
-  avatarUrl    String?
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  id                 String     @id @default(cuid())
+  email              String     @unique
+  name               String
+  passwordHash       String
+  role               Role       @default(STUDENT)
+  status             UserStatus @default(ACTIVE)
+  avatarUrl          String?
+  passwordChangedAt  DateTime? // sessions issued before this are rejected
+  emailNotifications Boolean    @default(true)
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
 
   studentProfile StudentProfile?
   trainerProfile TrainerProfile?
@@ -99,6 +101,7 @@ model User {
   auditLogs             AuditLog[]
   trainerBatches        BatchTrainer[]
   coursesCreated        Course[]               @relation("CourseCreator")
+  passwordResetTokens   PasswordResetToken[]
 
   @@index([role])
 }
@@ -388,4 +391,17 @@ model AuditLog {
   createdAt DateTime @default(now())
 
   @@index([entity, entityId])
+}
+
+// Single-use, expiring password-reset links. Only a SHA-256 of the token is stored.
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }

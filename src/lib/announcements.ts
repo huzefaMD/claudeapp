@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { emailUsers } from "@/lib/notify";
 
 /** Create an announcement and fan out one notification per recipient. batchId null = all active students. */
 export async function publishAnnouncement(input: { authorId: string; batchId: string | null; title: string; body: string }) {
@@ -10,7 +11,7 @@ export async function publishAnnouncement(input: { authorId: string; batchId: st
       })
     : await db.user.findMany({ where: { role: "STUDENT", status: "ACTIVE" }, select: { id: true } });
 
-  return db.$transaction(async (tx) => {
+  const result = await db.$transaction(async (tx) => {
     const a = await tx.announcement.create({ data: { authorId, batchId, title, body } });
     if (recipients.length > 0) {
       await tx.notification.createMany({
@@ -19,4 +20,7 @@ export async function publishAnnouncement(input: { authorId: string; batchId: st
     }
     return { announcement: a, recipientCount: recipients.length };
   });
+  const preview = body.length > 500 ? body.slice(0, 500) + "…" : body;
+  void emailUsers(recipients.map((r) => r.id), `New announcement: ${title}`, preview, "/dashboard/announcements");
+  return result;
 }

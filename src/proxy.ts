@@ -19,6 +19,11 @@ export default auth((req) => {
     }
     if (role !== match[1]) return NextResponse.redirect(new URL(HOME_BY_ROLE[role], req.nextUrl));
   }
+  if (!match && !role && (pathname === "/account" || pathname.startsWith("/account/"))) {
+    const url = new URL("/login", req.nextUrl);
+    url.searchParams.set("callbackUrl", pathname);
+    return NextResponse.redirect(url);
+  }
   if (pathname === "/login" && role) {
     return NextResponse.redirect(new URL(HOME_BY_ROLE[role], req.nextUrl));
   }
