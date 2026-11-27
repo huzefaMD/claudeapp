@@ -47,7 +47,10 @@ export default auth(async (req) => {
   }
   // Per-request nonce: Next.js reads it from the CSP *request* header and stamps its own scripts.
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
-  const csp = buildCsp(nonce);
+  // Next.js derives the protocol from X-Forwarded-Proto when a platform terminates TLS for us. A forged
+  // header only changes the forger's own response, so no trust decision is needed here (unlike client IPs).
+  const https = req.nextUrl.protocol === "https:";
+  const csp = buildCsp(nonce, https);
   const headers = new Headers(req.headers);
   headers.set("x-nonce", nonce);
   headers.set("content-security-policy", csp);

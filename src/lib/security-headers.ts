@@ -1,5 +1,10 @@
-/** Content-Security-Policy for HTML pages (set per request in src/proxy.ts, with a fresh nonce). */
-export function buildCsp(nonce: string, dev = process.env.NODE_ENV !== "production") {
+/**
+ * Content-Security-Policy for HTML pages (set per request in src/proxy.ts, with a fresh nonce).
+ * `https`: the request arrived over HTTPS. `upgrade-insecure-requests` is only sent then: on a plain-HTTP
+ * deployment it makes browsers fetch every script/stylesheet over https://, which nothing answers, and
+ * the whole site breaks (unstyled, no JavaScript).
+ */
+export function buildCsp(nonce: string, https = false, dev = process.env.NODE_ENV !== "production") {
   return [
     "default-src 'self'",
     // 'strict-dynamic' lets the nonce'd Next.js bootstrap load its chunks; anything injected without the nonce is blocked.
@@ -14,7 +19,7 @@ export function buildCsp(nonce: string, dev = process.env.NODE_ENV !== "producti
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    ...(dev ? [] : ["upgrade-insecure-requests"]),
+    ...(dev || !https ? [] : ["upgrade-insecure-requests"]),
   ].join("; ");
 }
 

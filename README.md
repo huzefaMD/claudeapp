@@ -117,6 +117,37 @@ each token is stored. The forgot-password form gives the same answer whether or 
 exists, and sends at most one email per account per minute. Changing or resetting a password (or an
 admin resetting it) ends every existing session of that user.
 
+## Production checklist
+
+Set these in `.env` (copy `.env.example`; with Docker Compose that file feeds the stack). Never commit it.
+
+| Variable | Set to |
+| --- | --- |
+| `AUTH_SECRET` | a fresh random value: `openssl rand -base64 32` |
+| `POSTGRES_PASSWORD` | a fresh strong password (Docker Compose). Otherwise put the password in `DATABASE_URL` |
+| `APP_URL` | your real public address, e.g. `https://learn.example.com`. Used in email links |
+| `TRUST_PROXY` | **leave unset** unless a reverse proxy you control sits in front (see Security model) |
+| `MAIL_DRIVER`, `SMTP_*`, `MAIL_FROM` | see [Email](#email). Without them, password reset emails are not sent |
+| `STORAGE_DRIVER` + `S3_*` | optional; local disk by default (see [File storage](#file-storage)) |
+
+Then: start the stack, create the first admin (`docker compose run --rm tools npx tsx scripts/create-admin.ts`
+with `ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD`), and **never run `db:seed` in production** (it creates
+demo accounts with a published password).
+
+**HTTPS is required for real use.** Without it, passwords cross the network in clear text and the
+session cookie isn't marked `Secure`. The app listens on plain HTTP (port 3000), so you need something
+in front that provides TLS. You do **not** need to run your own reverse proxy:
+
+- **A hosting platform** that gives you HTTPS automatically (Render, Railway, Fly.io, ...): point it at
+  the Docker image. Nothing else to configure; the app detects HTTPS from the platform's
+  `X-Forwarded-Proto` header. Leave `TRUST_PROXY` unset unless the platform documents that it
+  overwrites client-supplied `X-Forwarded-For`.
+- **A VPS**: put a TLS terminator in front, such as [Caddy](https://caddyserver.com) (automatic
+  Let's Encrypt certificates) or a cloud load balancer.
+
+The app also works over plain HTTP (for a trusted internal network or a quick trial): the strict
+CSP and all other protections stay on, and the browser is just not told to upgrade requests to HTTPS.
+
 ## File storage
 
 Uploads (project files, assignment files) go through one interface, `FileStorage` in

@@ -17,12 +17,14 @@ const h = (o: Record<string, string>) => ({ get: (k: string) => o[k.toLowerCase(
   for (const bad of ["evil; drop table", "1.2.3.4\r\nX: y", "a".repeat(80), "<script>"]) assert.equal(clientIp(h({ "x-forwarded-for": bad }), trust), null, `rejects ${JSON.stringify(bad).slice(0, 30)}`);
 
   // ---- CSP
-  const prod = buildCsp("NONCE123", false), dev = buildCsp("NONCE123", true);
+  const prod = buildCsp("NONCE123", true, false), dev = buildCsp("NONCE123", true, true), plainHttp = buildCsp("NONCE123", false, false);
   assert.ok(prod.includes("script-src 'self' 'nonce-NONCE123' 'strict-dynamic'"), "scripts need the nonce");
   assert.ok(!prod.includes("'unsafe-eval'") && !/script-src[^;]*'unsafe-inline'/.test(prod), "prod: no unsafe-eval, no unsafe-inline scripts");
   for (const d of ["object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", "default-src 'self'", "upgrade-insecure-requests"]) assert.ok(prod.includes(d), `prod has ${d}`);
   assert.ok(dev.includes("'unsafe-eval'") && !dev.includes("upgrade-insecure-requests"), "dev relaxes only what the dev server needs");
   assert.ok(!prod.includes("*") && !/ http:/.test(prod), "no wildcards or plain-http sources");
+  assert.ok(!plainHttp.includes("upgrade-insecure-requests"), "plain-HTTP deployments must not upgrade subresources to https (site would break)");
+  assert.ok(plainHttp.includes("frame-ancestors 'none'") && plainHttp.includes("nonce-NONCE123") && !/script-src[^;]*'unsafe-inline'/.test(plainHttp), "…but every other protection stays on");
   const keys = STATIC_SECURITY_HEADERS.map((x) => x.key);
   for (const k of ["X-Content-Type-Options", "X-Frame-Options", "Referrer-Policy", "Permissions-Policy"]) assert.ok(keys.includes(k), k);
 
