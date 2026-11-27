@@ -7,3 +7,12 @@ node_modules
 storage
 *.tsbuildinfo
 npm-debug.log
+# not needed in images (and *.bundle holds full git history)
+*.bundle
+e2e
+README.md
+AGENTS.md
+Dockerfile
+docker-compose.yml
+.dockerignore
+.github

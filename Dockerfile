@@ -10,7 +10,11 @@ RUN npm ci
 # Also used by docker-compose for one-off tasks (migrations, creating the first admin).
 FROM deps AS builder
 COPY . .
-RUN npx prisma generate && npm run build
+# prisma.config.ts insists on DATABASE_URL even though generate/build never connect to a database.
+# This placeholder exists only for this one command (not in the image's environment); the real
+# URL is supplied at runtime.
+RUN DATABASE_URL="postgresql://build:build@localhost:5432/build?schema=public" npx prisma generate \
+ && DATABASE_URL="postgresql://build:build@localhost:5432/build?schema=public" npm run build
 
 FROM base AS runner
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 STORAGE_DIR=/data/storage
@@ -21,4 +25,7 @@ COPY --from=builder --chown=app /app/public ./public
 USER app
 EXPOSE 3000
 VOLUME /data/storage
+# Healthy once the app answers. /login is public and renders without needing the database to be warm.
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=5 \
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 CMD ["node", "server.js"]

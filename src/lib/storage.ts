@@ -33,7 +33,9 @@ function assertKey(key: string) {
 export class LocalStorage implements FileStorage {
   private root: string;
   constructor(root = process.env.STORAGE_DIR ?? "storage") {
-    this.root = path.resolve(root);
+    // STORAGE_DIR is only known at runtime. Without this hint Next.js can't scope the filesystem access
+    // and traces the ENTIRE project (source, tests, docs) into the standalone/Docker output.
+    this.root = path.resolve(/* turbopackIgnore: true */ root);
   }
   async putAt(key: string, data: Buffer) {
     await mkdir(this.root, { recursive: true });

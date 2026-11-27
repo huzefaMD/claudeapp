@@ -71,8 +71,11 @@ ADMIN_EMAIL=you@example.com ADMIN_NAME="Your Name" ADMIN_PASSWORD='min 10 charac
 - Uploaded files live in the `uploads` volume by default (see [File storage](#file-storage)). Back up
   the `pgdata` volume, and `uploads` too unless you use S3-compatible storage.
 - Upgrade: `git pull && docker compose up -d --build` (migrations run automatically).
+- The image runs as a non-root user, restarts automatically, and has a health check on `/login`
+  (`docker compose ps` shows `healthy`). It contains only the built server (no source, tests or docs).
 - Without Docker: `npm run build`, `npm run db:deploy`, then run `.next/standalone/server.js`
-  after copying `public/` and `.next/static/` next to it.
+  after copying `public/` and `.next/static/` next to it. Note that `next build` copies a local
+  `.env` into `.next/standalone/`; don't ship that folder to a server you don't control.
 
 ## Email
 
