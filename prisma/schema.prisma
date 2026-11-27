@@ -405,3 +405,12 @@ model PasswordResetToken {
 
   @@index([userId])
 }
+
+// Fixed-window counters for rate limiting (login failures, reset requests...). Shared across app instances.
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}

@@ -146,7 +146,7 @@ on disk, and exits non-zero in that case.
 npm run test:unit    # workflow state machine
 npm run lint
 npm run build && npm run start -- -p 3100   # in one terminal… (prints a harmless "standalone" warning)
-npm run e2e          # …browser suites (needs a freshly seeded dev DB; the email suite starts its own app + SMTP sink, so run `npm run build` first)
+npm run e2e          # …browser suites (needs a freshly seeded dev DB; the email and hardening suites start their own app, so run `npm run build` first)
 npm run a11y         # axe-core audit of every main screen, all roles
 ```
 
@@ -174,14 +174,46 @@ e2e/                 browser + unit tests (incl. email suite with a local SMTP s
 
 ## Security model
 
+**Access control**
 - Server components/actions re-check the user's role **and active status** in the database on
   every request; the proxy is only an optimistic first filter.
 - Trainers reach student data only through `BatchTrainer → Batch → Enrollment`.
+- Suspended users are signed out of live sessions and blocked from file downloads; a password change
+  ends all of a user's sessions (each JWT carries a password version that guards compare with the database).
 - Uploads: extension allow-list, size/count limits, server-derived content types, random storage
-  keys, downloads only via access-checked routes as attachments with `nosniff`.
-- Suspended users are signed out of live sessions and blocked from file downloads; a password change ends all of a user's sessions (each JWT carries a password version that guards compare with the database).
+  keys, downloads only via access-checked routes as attachments with `nosniff` and a sandboxed CSP.
+
+**Browser hardening** (`src/lib/security-headers.ts`, `src/proxy.ts`, `next.config.ts`)
+- A per-request **nonce-based Content-Security-Policy**: scripts run only with the request's nonce
+  (no `unsafe-inline`/`unsafe-eval` in production), no plugins, no framing (`frame-ancestors 'none'`),
+  `form-action`/`base-uri` locked to the site, `upgrade-insecure-requests`. Embedded lesson videos
+  need `https:`.
+- Every response: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`,
+  `Cross-Origin-Opener/Resource-Policy`; HSTS in production; no `X-Powered-By`.
+- To carry a nonce, every page renders per request (the root layout opts out of static prerendering).
+  This app is authenticated and dynamic anyway. If you embed other third-party scripts or frames,
+  extend the policy in `buildCsp`.
+
+**Brute-force and abuse limits** (`src/lib/rate-limit.ts`; counters live in PostgreSQL, so they hold
+across instances and restarts)
+
+| Protection | Limit | Notes |
+| --- | --- | --- |
+| Login failures per account | 8 / 15 min | Enforced inside Auth.js `authorize()`, so it also covers direct POSTs to `/api/auth/callback/credentials`. Only failures count; success clears the counter; a password reset lifts a lockout. |
+| Login failures per IP | 30 / 15 min | Needs `TRUST_PROXY=true`. |
+| Password-reset requests per IP | 10 / hour | Plus one email per account per minute. Same response either way. |
+| Wrong current password on Account page | 5 / 15 min per user | |
+| Public certificate lookups per IP | 60 / min | HTTP 429 with `Retry-After`. Needs `TRUST_PROXY=true`. |
+
+Unknown and known accounts get identical login responses (a dummy bcrypt comparison equalises timing).
+
+**`TRUST_PROXY`:** set `TRUST_PROXY=true` only when a reverse proxy/load balancer you control sets
+`X-Forwarded-For` (and strips client-supplied values). Otherwise the header is attacker-controlled,
+so per-IP limits are skipped rather than spoofable. Per-account limits always apply. A determined
+attacker could still lock a known account for 15 minutes by failing logins on purpose; the owner can
+lift it by resetting their password by email.
 
 ## Known gaps
 
-Not yet built: login rate limiting and security headers, a Vercel Blob storage driver (S3 and R2 are
+Not yet built: two-factor authentication, an admin "email an invite" option for new users, a Vercel Blob storage driver (S3 and R2 are
 supported), server-generated certificate PDFs, and charts/time-series in reports (tables and CSV only).

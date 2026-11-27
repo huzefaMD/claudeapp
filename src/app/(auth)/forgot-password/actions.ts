@@ -1,10 +1,12 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
+import { headers } from "next/headers";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { appUrl, sendMail } from "@/lib/mail";
 import { passwordResetEmail } from "@/lib/mail-templates";
+import { clientIp, hitAndCheck, LIMITS } from "@/lib/rate-limit";
 import { hashToken, RESET_COOLDOWN_MS, RESET_TTL_MS } from "@/lib/password-reset";
 
 export type ResetRequestState = { error?: string; sent?: boolean; email?: string } | undefined;
@@ -19,7 +21,11 @@ export async function requestPasswordReset(_prev: ResetRequestState, formData: F
   const email = parsed.data;
 
   try {
-    const user = await db.user.findUnique({ where: { email } });
+    // Per-IP cap on reset requests. When over it we silently skip sending and give the same answer,
+    // so the limit can't be used to tell real accounts from fake ones.
+    const ip = clientIp(await headers());
+    const over = ip ? (await hitAndCheck(`forgot:ip:${ip}`, LIMITS.forgotPerIp.limit, LIMITS.forgotPerIp.windowMs)).limited : false;
+    const user = over ? null : await db.user.findUnique({ where: { email } });
     if (user && user.status === "ACTIVE") {
       const recent = await db.passwordResetToken.findFirst({ where: { userId: user.id, createdAt: { gt: new Date(Date.now() - RESET_COOLDOWN_MS) } } });
       if (!recent) {

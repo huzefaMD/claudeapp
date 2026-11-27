@@ -3,7 +3,7 @@ const { spawnSync, execSync } = require("child_process");
 const path = require("path");
 
 const DB = process.env.E2E_DATABASE_URL ?? "postgresql://huzefai:huzefai_dev@localhost:5432/huzefai";
-const suites = ["projects", "assignments", "trainer-dashboard", "admin", "certificates-announcements", "reports", "email"];
+const suites = ["projects", "assignments", "trainer-dashboard", "admin", "certificates-announcements", "reports", "email", "hardening"];
 
 let failed = 0;
 for (const s of suites) {

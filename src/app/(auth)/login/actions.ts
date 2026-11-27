@@ -14,7 +14,10 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
     // Don't let Auth.js redirect: we send each role straight to its own home.
     await signIn("credentials", { email, password: formData.get("password"), redirect: false });
   } catch (e) {
-    if (e instanceof AuthError) return { error: "Invalid email or password.", email };
+    if (e instanceof AuthError) {
+      const locked = (e as { code?: string }).code === "rate_limited";
+      return { error: locked ? "Too many failed attempts. Please wait about 15 minutes, or reset your password." : "Invalid email or password.", email };
+    }
     throw e;
   }
 

@@ -7,6 +7,7 @@ import { signOut } from "@/auth";
 import { str, type ActionResult } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/guards";
+import { clear, hit, LIMITS, peek } from "@/lib/rate-limit";
 
 const anyRole = () => requireRole("ADMIN", "TRAINER", "STUDENT");
 
@@ -25,7 +26,14 @@ export async function changePassword(fd: FormData): Promise<ActionResult> {
   const next = newPassword.safeParse(str(fd, "newPassword"));
   if (!next.success) return { error: next.error.issues[0].message };
   if (next.data !== str(fd, "confirm")) return { error: "The two new passwords don't match." };
-  if (!(await bcrypt.compare(str(fd, "current"), user.passwordHash))) return { error: "Your current password is incorrect." };
+  // A hijacked session shouldn't be able to brute-force the current password here.
+  const key = `chpw:user:${user.id}`;
+  if ((await peek(key, LIMITS.changePasswordFailuresPerUser.limit)).limited) return { error: "Too many incorrect attempts. Try again in about 15 minutes." };
+  if (!(await bcrypt.compare(str(fd, "current"), user.passwordHash))) {
+    await hit(key, LIMITS.changePasswordFailuresPerUser.windowMs);
+    return { error: "Your current password is incorrect." };
+  }
+  await clear(key);
   if (next.data === str(fd, "current")) return { error: "Choose a password different from the current one." };
 
   await db.user.update({ where: { id: user.id }, data: { passwordHash: await bcrypt.hash(next.data, 10), passwordChangedAt: new Date() } });
